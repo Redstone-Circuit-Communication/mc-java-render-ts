@@ -28,10 +28,16 @@ import { getClampedPixelRatio } from "../utils/pixelRatio";
 let EffectComposer: typeof import("postprocessing").EffectComposer;
 let RenderPass: typeof import("postprocessing").RenderPass;
 let EffectPass: typeof import("postprocessing").EffectPass;
-/** The SSAO numbers per projection (RenderManager.ssaoPresets starts from a copy). */
-const DEFAULT_SSAO_PRESETS: Readonly<Record<"perspective" | "isometric", { aoRadius: number; distanceFalloff: number; intensity: number }>> = {
-	perspective: { aoRadius: 2.0, distanceFalloff: 1.0, intensity: 6.0 },
-	isometric: { aoRadius: 1.2, distanceFalloff: 0.6, intensity: 3.0 },
+/**
+ * The SSAO numbers per projection (RenderManager.ssaoPresets starts from a copy). The same numbers as the Bedrock package
+ * (mc-bedrock-render-ts `ThreeStructureViewer.ssaoPresets`), so a build looks the same in both 3D views: screen-space AO
+ * only adds a light touch, because corners are already darkened by the mesh core's smooth-lighting occlusion
+ * (`blockShade`). The stronger numbers used before (radius 2 / falloff 1 / intensity 6, orthographic 1.2 / 0.6 / 3)
+ * stacked on top of it and turned a structure seen as a whole into dark smudges.
+ */
+export const DEFAULT_SSAO_PRESETS: Readonly<Record<"perspective" | "isometric", { aoRadius: number; distanceFalloff: number; intensity: number }>> = {
+	perspective: { aoRadius: 1, distanceFalloff: 1, intensity: 2 },
+	isometric: { aoRadius: 0.6, distanceFalloff: 0.6, intensity: 1.5 },
 };
 let SMAAEffect: typeof import("postprocessing").SMAAEffect;
 let N8AOPostPass: typeof import("n8ao").N8AOPostPass;
@@ -259,10 +265,8 @@ export class RenderManager {
 	private _forceBackground: boolean = false;
 	private _imageBackground: THREE.Texture | null = null;
 
-	// SSAO presets for different camera modes
-	// SSAO presets for different camera modes. 2026-11-18: stronger than before (1.0 / 0.4 / 5 and 0.3 / 0.1 / 0.8) — the site's
-	// users found the old occlusion barely visible, especially in the orthographic view. Two blocks of radius gives the
-	// contact shadows under overhangs, in corners and between stair steps that make a voxel build read as solid.
+	// SSAO presets for different camera modes: DEFAULT_SSAO_PRESETS (the Bedrock package's numbers), or the host's
+	// postProcessingOptions.ssaoPresets on top of them.
 	private ssaoPresets = {
 		perspective: { ...DEFAULT_SSAO_PRESETS.perspective },
 		isometric: { ...DEFAULT_SSAO_PRESETS.isometric },

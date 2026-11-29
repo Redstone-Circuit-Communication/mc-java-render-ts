@@ -9,4 +9,4 @@
 export const SDK_API = 1;
 export const SDK_EDITION = "java" as const;
 /** Kept equal to package.json by `vite.sdk.config.mjs` (the build stops when they differ). */
-export const SDK_VERSION = "1.2.1";
+export const SDK_VERSION = "1.2.2";

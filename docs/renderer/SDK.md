@@ -79,6 +79,11 @@ The same release moved the perspective near plane from 1 block to 0.05 (the came
 strengthened ambient occlusion to a radius of 2 blocks (1.2 orthographic); before, it was barely visible, and the Java
 package had hard-coded old values instead of using the preset.
 
+1.2.2 sets the screen-space AO back to the Bedrock package's numbers (perspective: radius 1, falloff 1, intensity 2;
+orthographic: 0.6, 0.6, 1.5; `RenderManager`'s `DEFAULT_SSAO_PRESETS`). Since the mesh core's smooth-lighting occlusion
+darkens corners already, the stronger screen-space pass stacked on top of it; with the same numbers the two 3D views
+shade a build the same way. A host that wants more can still pass `postProcessingOptions.ssaoPresets`.
+
 Also:
 
 - Nucleation's wasm loader decides whether it runs in Node only by looking for a global `process`. When a host puts a

@@ -88,19 +88,12 @@ vi.stubGlobal("indexedDB", mockIndexedDB);
 // we test the class at a higher level with mocked dependencies
 describe("RenderManager", () => {
 	describe("SSAO presets", () => {
-		it("should have default SSAO preset values", () => {
-			// Test static configuration without instantiating
-			const perspectiveDefaults = {
-				intensity: 5.0,
-				aoRadius: 1.0,
-			};
-			const isometricDefaults = {
-				intensity: 0.8,
-				aoRadius: 0.3,
-			};
-
-			expect(perspectiveDefaults.intensity).toBe(5.0);
-			expect(isometricDefaults.intensity).toBe(0.8);
+		it("are the Bedrock package's numbers (ThreeStructureViewer.ssaoPresets in mc-bedrock-render-ts)", async () => {
+			const { DEFAULT_SSAO_PRESETS } = await import("../RenderManager");
+			expect(DEFAULT_SSAO_PRESETS).toEqual({
+				perspective: { aoRadius: 1, distanceFalloff: 1, intensity: 2 },
+				isometric: { aoRadius: 0.6, distanceFalloff: 0.6, intensity: 1.5 },
+			});
 		});
 	});
 

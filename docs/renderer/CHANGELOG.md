@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.2.2
+
+### Changed
+
+- **Ambient occlusion matches the Bedrock package.** The screen-space AO presets are the Bedrock package's
+  (`ThreeStructureViewer.ssaoPresets`): perspective radius 1, distance falloff 1, intensity 2; orthographic 0.6, 0.6,
+  1.5 (they were 2 / 1 / 6 and 1.2 / 0.6 / 3). The per-vertex smooth-lighting occlusion was already the same in both
+  packages (the shared mesh core, brightness 1, 0.8, 0.6 and 0.4); the stronger screen-space pass darkened the same
+  corners a second time and made whole structures look smudged. `DEFAULT_SSAO_PRESETS` is exported from
+  `RenderManager.ts`; `postProcessingOptions.ssaoPresets` still overrides it.
+- Built from the same tree as the notes under "Open-source release" below, so the SDK build of 1.2.2 contains those
+  changes as well (the SDK directory of a version must never change after it is deployed, hence the new number).
+
 ## Open-source release (unreleased)
 
 ### Added

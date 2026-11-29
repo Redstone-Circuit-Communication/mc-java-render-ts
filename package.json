@@ -1,6 +1,6 @@
 {
 	"name": "@rsw/mc-java-render-ts",
-	"version": "1.2.1",
+	"version": "1.2.2",
 	"license": "AGPL-3.0-only",
 	"description": "TypeScript SDK for Minecraft: Java Edition schematics: 3D rendering, materials, containers, redstone, entities and camera",
 	"type": "module",
