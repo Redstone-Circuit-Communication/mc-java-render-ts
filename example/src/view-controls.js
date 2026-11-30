@@ -2,12 +2,12 @@ import { CameraControls } from "@rsw/mc-java-render-ts";
 import { Vector3, Quaternion } from "three";
 import { t } from "./i18n.js";
 const AXES = [
-  { label: "X", direction: [1, 0, 0], color: "#bd7d6a" },
-  { label: "−X", direction: [-1, 0, 0], color: "#bd7d6a" },
-  { label: "Y", direction: [0, 1, 0], color: "#80a35c" },
-  { label: "−Y", direction: [0, -1, 0], color: "#80a35c" },
-  { label: "Z", direction: [0, 0, 1], color: "#789eaa" },
-  { label: "−Z", direction: [0, 0, -1], color: "#789eaa" },
+  { label: "X", direction: [1, 0, 0], color: "#c8402f" },
+  { label: "−X", direction: [-1, 0, 0], color: "#c8402f" },
+  { label: "Y", direction: [0, 1, 0], color: "#4f8a24" },
+  { label: "−Y", direction: [0, -1, 0], color: "#4f8a24" },
+  { label: "Z", direction: [0, 0, 1], color: "#2f6cba" },
+  { label: "−Z", direction: [0, 0, -1], color: "#2f6cba" },
 ];
 export class ViewControls extends CameraControls {
   constructor(renderer, notify) {
@@ -172,10 +172,10 @@ export class ViewControls extends CameraControls {
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     ctx.clearRect(0, 0, 128, 128);
     const fill = ctx.createRadialGradient(52, 44, 8, 64, 64, 45);
-    fill.addColorStop(0, "#fcfdf5cf");
-    fill.addColorStop(1, "#c9d4bf60");
+    fill.addColorStop(0, "#ffffffd0");
+    fill.addColorStop(1, "#ffffff70");
     ctx.fillStyle = fill;
-    ctx.strokeStyle = "#b6c4a780";
+    ctx.strokeStyle = "#00000030";
     ctx.lineWidth = 0.7;
     ctx.beginPath();
     ctx.arc(64, 64, 39, 0, Math.PI * 2);
@@ -183,7 +183,7 @@ export class ViewControls extends CameraControls {
     ctx.stroke();
     for (let axis = 0; axis < 3; axis++) {
       ctx.beginPath();
-      ctx.strokeStyle = "#aab99a65";
+      ctx.strokeStyle = "#00000020";
       for (let step = 0; step <= 64; step++) {
         const v = this.axesPoint
           .copy(this.axisRings[axis][step])
@@ -219,7 +219,7 @@ export class ViewControls extends CameraControls {
     }
     ctx.beginPath();
     ctx.arc(64, 64, 3, 0, Math.PI * 2);
-    ctx.fillStyle = "#8e9f7d";
+    ctx.fillStyle = "#6a6c66";
     ctx.fill();
   }
   dispose() {

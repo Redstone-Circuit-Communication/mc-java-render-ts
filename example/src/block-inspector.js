@@ -135,7 +135,7 @@ export class BlockInspector {
     this.highlight = new LineSegments(
       new EdgesGeometry(box),
       new LineBasicMaterial({
-        color: 0x45632a,
+        color: 0x000000,
         depthTest: true,
         transparent: true,
         opacity: 0.9,
@@ -227,7 +227,7 @@ export class BlockInspector {
     this.targets = listContainers(this.renderer.schematicManager.getAllSchematics());
     this.targets.forEach((target, i) =>
       select.append(
-        new Option(`${nameFor(target.id)} · ${target.position.join(", ")}`, String(i)),
+        new Option(`${nameFor(target.id)} (${target.position.join(", ")})`, String(i)),
       ),
     );
     select.disabled = !this.targets.length;
@@ -249,7 +249,7 @@ export class BlockInspector {
     select.replaceChildren(new Option(this.entityTargets.length ? t("inspect.entitiesFound", { count: this.entityTargets.length }) : t("inspect.noEntities"), ""));
     const tag = { model: "", placeholder: t("entity.tagPlaceholder"), debug: t("entity.tagDebug"), invisible: t("entity.tagEmpty") };
     for (const [index, { entity }] of this.entityTargets.entries())
-      select.append(new Option(`${entityName(entity)} · ${entity.position.join(", ")}${tag[entity.status] ?? t("entity.tagNone")}`, String(index)));
+      select.append(new Option(`${entityName(entity)} (${entity.position.join(", ")})${tag[entity.status] ?? t("entity.tagNone")}`, String(index)));
     select.disabled = !this.entityTargets.length;
   }
   render() {

@@ -150,7 +150,7 @@ function renderMaterials() {
     quantity.textContent = item.count.toLocaleString(lang());
     const stacks = document.createElement("div");
     stacks.className = "material-stacks";
-    stacks.textContent = t("materials.stacks", { stacks: Math.floor(item.count / 64), rest: item.count % 64 });
+    if (item.count >= 64) stacks.textContent = t("materials.stacks", { stacks: Math.floor(item.count / 64), rest: item.count % 64 });
     label.append(name, id);
     quantity.append(stacks);
     row.append(icon, label, quantity);
@@ -362,7 +362,7 @@ async function start() {
         targetFPS: performanceSettings.targetFPS,
         chunkRenderOptions: performanceSettings,
         postProcessingOptions: { enableSSAO: performanceSettings.ssao },
-        backgroundColor: "#dfe6d7",
+        backgroundColor: "#d5d9dc",
         cameraOptions: {
           position: [20, 20, 20],
           defaultCameraPreset: "perspective",

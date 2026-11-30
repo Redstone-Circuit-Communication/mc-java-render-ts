@@ -11,7 +11,7 @@ async function load(action) {
     const result = await action();
     materials = result.materials;
     await workshop.camera.fit();
-    $('status').textContent = `${result.filename}\n${result.dimensions.join(' × ')}\n${result.totalBlocks.toLocaleString()} blocks · ${materials.length} materials`;
+    $('status').textContent = `${result.filename}\n${result.dimensions.join(' × ')}\n${result.totalBlocks.toLocaleString()} blocks, ${materials.length} different`;
     $('materials').replaceChildren(...materials.map(item => {
       const li = document.createElement('li');
       li.textContent = `${nameFor(item.id)} × ${item.count}`; return li;
@@ -36,7 +36,7 @@ $('export').onclick = () => {
 };
 try {
   workshop = await createWorkshop({ canvas: $('canvas'), resourcePackUrl: 'https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar',
-    rendererOptions: { backgroundColor: '#dfe6d7', maxPixelRatio: 1, cameraOptions: { position: [20, 20, 20], preserveCameraOnUpdate: true } } });
+    rendererOptions: { backgroundColor: '#d5d9dc', maxPixelRatio: 1, cameraOptions: { position: [20, 20, 20], preserveCameraOnUpdate: true } } });
   window.workshop = workshop;
   await load(() => workshop.loadUrl(`${import.meta.env.BASE_URL}schematics/inspection-demo.litematic`));
 } catch (error) { $('status').textContent = `Initialization failed: ${error.message}`; }
