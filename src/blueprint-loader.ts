@@ -29,6 +29,8 @@ export interface LoadHooks {
 	onStart?(schematic: LoadedSchematic): void;
 	/** With `chunkLoading`: `done` of `total` chunks are on screen. */
 	onChunk?(done: number, total: number): void;
+	/** The structure has more chunks than the renderer's `maxLoadedChunks`: only `kept` of `total` are built (those nearest its centre). */
+	onLimit?(kept: number, total: number): void;
 	/** Abort to cancel the load (it rejects with an `AbortError`). */
 	signal?: AbortSignal;
 }
@@ -115,6 +117,9 @@ export class BlueprintLoader {
 		const onProgress = (e: { id: string; done: number; total: number }) => {
 			if (e.id === id) hooks.onChunk?.(e.done, e.total);
 		};
+		const onLimit = (e: { id: string; kept: number; total: number }) => {
+			if (e.id === id) hooks.onLimit?.(e.kept, e.total);
+		};
 		// removing the schematic stops its build at the next chunk (SchematicObject.ensureBuildCurrent)
 		const onAbort = () => void manager.removeSchematic(id);
 		signal.addEventListener("abort", onAbort, { once: true });
@@ -126,6 +131,7 @@ export class BlueprintLoader {
 			let result = /\.litematic$/i.test(filename) ? await this.counter.count(buffer) : null;
 			this.assertOpen();
 			if (signal.aborted) throw abortError();
+			events?.on("schematicChunkLimit", onLimit);
 			if (chunked) events?.on("schematicChunkProgress", onProgress);
 			await manager.loadSchematic(id, buffer, { focused: false });
 			this.assertOpen();
@@ -183,6 +189,7 @@ export class BlueprintLoader {
 			signal.removeEventListener("abort", onAbort);
 			// a host renderer without an event emitter (and the tests' stand-in) never subscribed
 			events?.removeListener("schematicChunkProgress", onProgress);
+			events?.removeListener("schematicChunkLimit", onLimit);
 		}
 	}
 	/** Stops the worker immediately; await completion before disposing the renderer. */

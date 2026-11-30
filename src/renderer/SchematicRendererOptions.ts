@@ -277,6 +277,13 @@ export interface SchematicRendererOptions {
 	 */
 	chunkLoading?: { minIntervalMs?: number };
 	/**
+	 * Upper bound on the 16³ chunks built for one structure (0 / unset: no bound). A structure with more chunks keeps the ones
+	 * nearest its centre (still built bottom up) and never meshes the rest, so memory stays bounded for huge builds. Reported
+	 * through `callbacks.onChunkLimit` and the `schematicChunkLimit` event `{ id, kept, total }`. How many of the built chunks
+	 * are drawn is `chunkRenderOptions.maxChunks`.
+	 */
+	maxLoadedChunks?: number;
+	/**
 	 * Darken the corners of faces next to solid blocks the way the game's smooth lighting does (default true; same name
 	 * and meaning as the Bedrock package's mesh option). Applies to meshes built afterwards.
 	 */
@@ -517,6 +524,8 @@ export interface Callbacks {
 	onLoadingProgress?: (file: File, progress: number) => void | Promise<void>;
 	/** `chunkLoading`: one more chunk of structure `id` is on screen (`done` of `total`). The `schematicChunkProgress` event `{ id, done, total }` fires as well. */
 	onChunkProgress?: (id: string, done: number, total: number) => void;
+	/** `maxLoadedChunks`: only `kept` of the structure's `total` chunks are built. */
+	onChunkLimit?: (id: string, kept: number, total: number) => void;
 
 	// Simulation callbacks
 	onSimulationInitialized?: (schematicName: string) => void;

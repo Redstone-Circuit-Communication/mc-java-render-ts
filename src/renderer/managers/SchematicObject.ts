@@ -802,6 +802,13 @@ export class SchematicObject extends EventEmitter {
 		this.eventEmitter.emit("schematicChunkProgress", { id: this.id, done, total });
 	}
 
+	/** maxLoadedChunks: only `kept` of `total` chunks are built (the `onChunkLimit` callback and the `schematicChunkLimit` event) */
+	private reportChunkLimit(kept: number, total: number): void {
+		if (this.disposed) return;
+		this.schematicRenderer.options.callbacks?.onChunkLimit?.(this.id, kept, total);
+		this.eventEmitter.emit("schematicChunkLimit", { id: this.id, kept, total });
+	}
+
 	private reportBuildProgress(
 		message: string,
 		progress: number,
@@ -1383,6 +1390,25 @@ export class SchematicObject extends EventEmitter {
 				}
 			} finally {
 				iterator.free();
+			}
+
+			// maxLoadedChunks: a structure with more chunks keeps only the ones nearest its centre (still built bottom up); the
+			// rest are dropped here, before the aprons, so their block lists are freed too and memory stays bounded.
+			const maxLoaded = Math.floor(Number(this.schematicRenderer.options.maxLoadedChunks) || 0);
+			if (maxLoaded > 0 && allChunks.length > maxLoaded) {
+				const total = allChunks.length;
+				const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+				for (const c of allChunks) {
+					const p = [c.chunk_x, c.chunk_y, c.chunk_z];
+					for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p[i]); hi[i] = Math.max(hi[i], p[i]); }
+				}
+				const mid = [0, 1, 2].map((i) => (lo[i] + hi[i]) / 2);
+				const dist = (c: { chunk_x: number; chunk_y: number; chunk_z: number }) =>
+					(c.chunk_x - mid[0]) ** 2 + (c.chunk_y - mid[1]) ** 2 + (c.chunk_z - mid[2]) ** 2;
+				allChunks.sort((a, b) => dist(a) - dist(b));
+				allChunks.length = maxLoaded;
+				allChunks.sort((a, b) => a.chunk_y - b.chunk_y || a.chunk_x - b.chunk_x || a.chunk_z - b.chunk_z);
+				this.reportChunkLimit(maxLoaded, total);
 			}
 
 			// Build a 1-voxel "apron" of each chunk's neighbours so faces on chunk

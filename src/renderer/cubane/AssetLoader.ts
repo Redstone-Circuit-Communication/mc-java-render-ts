@@ -1,3 +1,4 @@
+import { sha256 } from "../sha256";
 import * as THREE from "three";
 import JSZip from "jszip";
 import { AnimatedTextureManager } from "./AnimatedTextureManager";
@@ -95,7 +96,7 @@ export class AssetLoader {
 	private async hashString(str: string): Promise<string> {
 		const encoder = new TextEncoder();
 		const data = encoder.encode(str);
-		const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+		const hashBuffer = await sha256(data);
 		const hashArray = Array.from(new Uint8Array(hashBuffer));
 		return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 	}
@@ -126,7 +127,7 @@ export class AssetLoader {
 	 */
 	private async calculateResourcePackHash(arrayBuffer: ArrayBuffer): Promise<string> {
 		// Use SubtleCrypto to create a hash of the resource pack
-		const hashBuffer = await crypto.subtle.digest("SHA-256", arrayBuffer);
+		const hashBuffer = await sha256(arrayBuffer);
 		const hashArray = Array.from(new Uint8Array(hashBuffer));
 		return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 	}
