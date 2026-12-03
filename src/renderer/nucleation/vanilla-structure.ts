@@ -6,7 +6,7 @@
  * structures**:
  * such a file makes it throw `NucleationError.InvalidArgument`. Vanilla structures are the common way to share Java builds,
  * so they are read here: decompress → parse the NBT → `setBlocks` in batches per block state, and block entities through
- * `setBlockFromString("name[props]{SNBT}")`.
+ * `setBlockFromString("name[props]{SNBT}")`, and mobile entities from structure-local `entities[].pos`.
  * `SchematicManager.loadSchematic` tries `fromData` first and only comes here when that fails and the bytes are a vanilla
  * structure (once Nucleation supports them, this path is no longer taken).
  */
@@ -19,12 +19,20 @@ export interface VanillaBlockEntity {
 	nbt: Tag;
 }
 
+export interface VanillaEntity {
+	/** Structure-local entity position from the outer `entities[].pos` field. */
+	pos: [number, number, number];
+	/** Full entity NBT, with `Pos` normalized to the structure-local position. */
+	nbt: Tag;
+}
+
 export interface VanillaStructure {
 	size: [number, number, number];
 	dataVersion: number | null;
 	/** Block state (`name[k=v,…]`) → positions, flattened as x,y,z */
 	blocks: Map<string, number[]>;
 	blockEntities: VanillaBlockEntity[];
+	entities: VanillaEntity[];
 	/** Number of non-air cells */
 	count: number;
 }
@@ -205,7 +213,40 @@ export function toVanillaStructure(root: Tag): VanillaStructure | null {
 		const nbt = get(b, "nbt");
 		if (nbt?.t === 10) blockEntities.push({ pos: [x, y, z], block, nbt });
 	}
-	return { size: size as [number, number, number], dataVersion: num(get(root, "DataVersion")), blocks, blockEntities, count };
+	const entities: VanillaEntity[] = [];
+	for (const entry of list(get(root, "entities")) ?? []) {
+		const entityNbt = get(entry, "nbt");
+		const id = str(get(entityNbt, "id")) ?? str(get(entry, "id"));
+		const pos = list(get(entry, "pos"))?.map(num);
+		if (
+			entityNbt?.t !== 10 ||
+			!id ||
+			!pos ||
+			pos.length !== 3 ||
+			pos.some((coordinate) => coordinate === null || !Number.isFinite(coordinate))
+		)
+			continue;
+
+		// Vanilla structure entity NBT.Pos is commonly the original world position. The renderer
+		// needs the local `entities[].pos` instead, both to place the entity and to avoid importing
+		// it at its coordinates from the world the structure was saved in.
+		const nbt = new Map(entityNbt.v);
+		nbt.set("id", { t: 8, v: id });
+		nbt.set("Pos", {
+			t: 9,
+			et: 6,
+			v: (pos as number[]).map((coordinate) => ({ t: 6, v: coordinate })),
+		});
+		entities.push({ pos: pos as [number, number, number], nbt: { t: 10, v: nbt } });
+	}
+	return {
+		size: size as [number, number, number],
+		dataVersion: num(get(root, "DataVersion")),
+		blocks,
+		blockEntities,
+		entities,
+		count,
+	};
 }
 
 export async function readVanillaStructure(bytes: Uint8Array): Promise<VanillaStructure | null> {
@@ -225,7 +266,7 @@ export async function readVanillaStructure(bytes: Uint8Array): Promise<VanillaSt
  * Returns how many block entities lost their NBT (this affects things like sign text, not the blocks).
  */
 export function fillFromVanillaStructure(
-	target: Pick<SchematicWrapper, "set_blocks" | "set_block" | "set_block_from_string">,
+	target: Pick<SchematicWrapper, "set_blocks" | "set_block" | "set_block_from_string" | "addEntityFromSnbt">,
 	s: VanillaStructure
 ): number {
 	for (const [block, flat] of s.blocks) {
@@ -245,6 +286,13 @@ export function fillFromVanillaStructure(
 		} catch {
 			dropped++;
 			target.set_block(x, y, z, e.block);
+		}
+	}
+	for (const entity of s.entities) {
+		try {
+			target.addEntityFromSnbt(toSnbt(entity.nbt));
+		} catch {
+			// A malformed/unsupported entity must not prevent the blocks from loading.
 		}
 	}
 	return dropped;
